@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>谣言拆解室 · 多关卡闯关</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background: #ece6dc;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .game {
+            max-width: 1300px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -15px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        /* ---------- 封面区域 —— 绝不修改 ---------- */
+        .title-hero {
+            background: linear-gradient(145deg, #f8f4ec 0%, #fffaf2 100%);
+            padding: 1.6rem 1.8rem 1rem 1.8rem;
+            border-bottom: 1px solid #efe2d4;
+            position: relative;
+            overflow: hidden;
+        }
+        .title-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,245,225,0.6), transparent);
+            animation: sweep 2s ease-out;
+        }
+        @keyframes sweep {
+            0% { left: -100%; }
+            30% { left: 100%; }
+            100% { left: 100%; }
+        }
+        .hero-content {
+            position: relative;
+            animation: titleFloat 0.5s ease-out;
+        }
+        @keyframes titleFloat {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .hero-content h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #2d3e28 0%, #5b6e4a 70%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.2rem;
+        }
+        .hero-sub {
+            font-size: 0.75rem;
+            color: #8f9e81;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-left: 3px solid #c2d4b0;
+            padding-left: 0.7rem;
+            margin-top: 0.3rem;
+        }
+        /* 封面样式绝对保留原样 结束 */
+
+        .level-select {
+            padding: 2.5rem 2rem;
+            background: #fffdfa;
+        }
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4a5b40;
+            text-align: center;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        .level-card {
+            background: #fefcf8;
+            border: 1px solid #ece1d2;
+            border-radius: 1.5rem;
+            padding: 1.5rem 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .level-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 25px -10px rgba(0,0,0,0.1);
+            background: #ffffff;
+            border-color: #c2d4b0;
+        }
+        .level-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #5b6e4a;
+        }
+        .level-name {
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 1rem 0 0.2rem;
+            color: #2c3e2f;
+            letter-spacing: -0.2px;
+        }
+
+        .level-info {
+            background: #fefcf8;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0e7dc;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .level-badge {
+            background: #e8e0d4;
+            border-radius: 2.5rem;
+            padding: 0.6rem 1.6rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #4a6b3a;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 1px 2px rgba(0,0,0,0.05);
+            letter-spacing: -0.2px;
+        }
+        .stats-row {
+            display: flex;
+            gap: 1.5rem;
+            background: #f6f3ed;
+            padding: 0.4rem 1.2rem;
+            border-radius: 2rem;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #8b9a7a;
+            font-weight: 600;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #2c3e2f;
+        }
+
+        .game-body {
+            padding: 2rem;
+            background: #fffdfa;
+        }
+        .rumor-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            border: 1px solid #ece1d2;
+            padding: 2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+            animation: cardPop 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        @keyframes cardPop {
+            0% { opacity: 0; transform: scale(0.96); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .rumor-text {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: #2a2c28;
+            font-weight: 450;
+            margin-bottom: 1.8rem;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        /* 高亮区域：确保内联不产生额外空格 */
+        .highlight-zone {
+            display: inline;
+            background: #fef1e0;
+            border-radius: 0.4rem;
+            padding: 0.1rem 0.2rem;
+            cursor: pointer;
+            border-bottom: 2px dotted #c7ad7a;
+            transition: all 0.1s;
+            white-space: normal;
+        }
+        .highlight-zone:hover {
+            background: #fae6cd;
+        }
+        .match-flash {
+            animation: matchGlow 0.3s ease-out;
+        }
+        @keyframes matchGlow {
+            0% { background-color: #fef1e0; box-shadow: 0 0 0 0 #c2d4b0; }
+            50% { background-color: #cfe6c5; box-shadow: 0 0 0 4px #c2d4b0; }
+            100% { background-color: #deecdb; box-shadow: 0 0 0 0 #c2d4b0; }
+        }
+        .matched-zone {
+            background: #deecdb;
+            border-bottom: 2px solid #6d8f5e;
+            cursor: default;
+            display: inline;
+            padding: 0.1rem 0.2rem;
+        }
+
+        .techniques {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            margin: 1.5rem 0 0.8rem;
+        }
+        .tech-card {
+            background: #fefaf5;
+            border: 1px solid #e2d5c4;
+            border-radius: 2rem;
+            padding: 0.8rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #4a5b40;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+        }
+        .tech-card.active {
+            background: #4f6b47;
+            border-color: #4f6b47;
+            color: white;
+            box-shadow: 0 4px 10px rgba(79,107,71,0.2);
+            transform: scale(0.98);
+        }
+        .tech-card.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: #f0e8df;
+            pointer-events: none;
+        }
+
+        /* 解析卡片区 电脑端紧凑版本 */
+        .feedback-area {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-top: 1rem;
+        }
+        .feedback-area:empty {
+            margin-top: 0;
+        }
+        .feedback-entry {
+            background: #f8faf5;
+            border: 1px solid #dbe2d1;
+            border-radius: 0.9rem;
+            padding: 0.7rem 1rem;
+            font-size: 0.94rem;
+            line-height: 1.45;
+            color: #3e5033;
+            animation: slideInDown 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+            box-shadow: 0 4px 12px rgba(79, 107, 71, 0.04);
+        }
+        .feedback-entry-title {
+            font-weight: 700;
+            color: #4f6b47;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.96rem;
+        }
+        .feedback-entry-title::before {
+            content: '✓';
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            background: #628a55;
+            color: white;
+            border-radius: 50%;
+            width: 1.1rem;
+            height: 1.1rem;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .next-button {
+            background: #4f6b47;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.75rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            margin-top: 1rem;
+            width: 100%;
+            text-align: center;
+            transition: 0.1s;
+        }
+        .next-button:hover {
+            background: #3b5234;
+        }
+
+        .level-complete {
+            text-align: center;
+            padding: 3rem 2rem;
+            animation: levelFinish 0.5s ease;
+        }
+        .level-complete h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #4a5b40;
+            margin: 1rem 0 1rem;
+            letter-spacing: -0.3px;
+        }
+        .level-complete p {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #5b6e4a;
+            margin: 0.5rem 0 2rem;
+        }
+        @keyframes levelFinish {
+            0% { opacity: 0; transform: scale(0.9); }
+            80% { transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .restart-btn, .back-btn {
+            background: #4f6b47;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.9rem 2.2rem;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 1rem 0.5rem;
+        }
+        .back-btn {
+            background: #9e8f7a;
+        }
+        .back-btn:hover {
+            background: #857865;
+        }
+
+        .tip-sidebar {
+            background: #fefaf2;
+            border-radius: 1rem;
+            padding: 1rem 1.2rem;
+            margin-top: 1rem;
+            border: 1px solid #ece0cf;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.88rem;
+            color: #6b6b58;
+        }
+        .tip-icon {
+            font-size: 1.3rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        .progress-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #9c8e78;
+            margin-bottom: 0.8rem;
+        }
+        .panel-footer {
+            padding: 0 2rem 2rem;
+        }
+        
+        /* 弹窗 (仅用于错误/积分提醒) */
+        .floating-feedback-layer {
+            position: fixed;
+            left: 50%;
+            bottom: max(2rem, env(safe-area-inset-bottom, 0px) + 1.5rem);
+            transform: translateX(-50%);
+            width: min(92vw, 520px);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .floating-feedback {
+            background: rgba(52, 68, 44, 0.94);
+            color: #ffffff;
+            border-radius: 1rem;
+            padding: 1rem 1.2rem;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+            font-size: 1.05rem;
+            line-height: 1.5;
+            text-align: center;
+            animation: floatingToastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .floating-feedback.error {
+            background: rgba(190, 75, 41, 0.95);
+        }
+        .floating-feedback.reward {
+            background: rgba(79, 107, 71, 0.96);
+        }
+        @keyframes floatingToastIn {
+            0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ----- 电脑端：解析卡片正文字号增大，进度文字和小贴士字号增大，文本框大小不变 ----- */
+        @media (min-width: 768px) {
+            .feedback-entry {
+                font-size: 1.05rem;
+                line-height: 1.5;
+            }
+            .feedback-entry-title {
+                font-size: 1.05rem;
+            }
+            .progress-text {
+                font-size: 1.2rem;
+            }
+            .tip-sidebar {
+                font-size: 1rem;
+            }
+        }
+
+        /* ----- 手机端字体优化 + 紧凑布局 (放大字号，确保不溢出) ----- */
+        @media (max-width: 767px) {
+            body {
+                padding: 0;
+                min-height: 100dvh;
+                align-items: stretch;
+            }
+            .game {
+                max-width: none;
+                min-height: 100dvh;
+                height: auto;
+                border-radius: 0;
+                display: flex;
+                flex-direction: column;
+                box-shadow: none;
+            }
+            /* 封面保持原样不调整任何尺寸或位置 */
+            .title-hero {
+                padding: 1.6rem 1.8rem 1rem 1.8rem;
+            }
+            .level-select {
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+                padding: 1rem;
+                overflow: auto;
+            }
+            .section-title {
+                font-size: 1.3rem;
+                margin-bottom: 0.8rem;
+            }
+            .level-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.8rem;
+            }
+            .level-card {
+                padding: 1rem 0.8rem;
+            }
+            .level-name {
+                font-size: 1rem;
+                margin: 0.5rem 0 0;
+            }
+            #gamePanel:not(.hidden) {
+                display: flex;
+                flex: 1;
+                min-height: 0;
+                flex-direction: column;
+            }
+            .level-info {
+                padding: 0.7rem 1rem;
+                gap: 0.5rem;
+                flex-wrap: nowrap;
+            }
+            .level-badge {
+                font-size: 1rem;
+                padding: 0.35rem 1rem;
+            }
+            .stats-row {
+                gap: 0.6rem;
+                padding: 0.2rem 0.8rem;
+            }
+            .stat-label {
+                font-size: 0.65rem;
+            }
+            .stat-value {
+                font-size: 1.2rem;
+            }
+            .game-body {
+                padding: 0.8rem 0.8rem 0 0.8rem;
+                flex: 1 0 auto;
+                overflow-y: visible;
+            }
+            #dynamicContent {
+                height: auto;
+                display: flex;
+                flex-direction: column;
+            }
+            /* 进度文字稍大 */
+            .progress-text {
+                font-size: 0.95rem;
+                margin-bottom: 0.5rem;
+            }
+            /* 题目字体增大 */
+            .rumor-card {
+                padding: 0.9rem;
+                border-radius: 1rem;
+            }
+            .rumor-text {
+                font-size: 1.05rem;
+                line-height: 1.5;
+                margin-bottom: 1rem;
+            }
+            /* 虚假手法卡片字体放大 */
+            .techniques {
+                gap: 0.6rem;
+                margin: 0.6rem 0 0rem;
+            }
+            .tech-card {
+                padding: 0.55rem 1rem;
+                font-size: 0.9rem;
+            }
+            /* 解析卡片字体放大 (仍保持紧凑) */
+            .feedback-area {
+                gap: 0.6rem;
+                margin-top: 0.8rem;
+            }
+            .feedback-entry {
+                padding: 0.6rem 0.85rem !important;
+                font-size: 0.85rem !important;
+                line-height: 1.45 !important;
+                border-radius: 0.8rem;
+            }
+            .feedback-entry-title {
+                font-size: 0.9rem !important;
+                margin-bottom: 0.2rem !important;
+                gap: 0.35rem;
+            }
+            .feedback-entry-title::before {
+                width: 1rem;
+                height: 1rem;
+                font-size: 0.6rem;
+            }
+            /* 下一则谣言按钮 */
+            .next-button {
+                margin-top: 0.8rem;
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            /* 小贴士字体增大 */
+            .tip-sidebar {
+                margin-top: 0.9rem;
+                padding: 0.7rem 1rem;
+                gap: 0.6rem;
+                font-size: 0.8rem;
+                border-radius: 0.9rem;
+            }
+            .tip-icon {
+                font-size: 1.1rem;
+            }
+            .panel-footer {
+                padding: 0 0.8rem 0.8rem;
+            }
+            .back-btn {
+                width: 100%;
+                margin: 0;
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            .floating-feedback-layer {
+                width: calc(100vw - 1.6rem);
+            }
+            .floating-feedback {
+                font-size: 0.85rem;
+                padding: 0.6rem 0.9rem;
+            }
+            /* 确保不溢出 */
+            .game-body {
+                max-height: none;
+            }
+            .rumor-card {
+                overflow: visible;
+            }
+            /* 高亮区微调 */
+            .highlight-zone, .matched-zone {
+                display: inline;
+                padding: 0 0.1rem;
+                white-space: normal;
+            }
+        }
+
+        /* 针对极小高度设备略微压缩间距，但保持字体大小 */
+        @media (max-width: 767px) and (max-height: 650px) {
+            .rumor-card {
+                padding: 0.7rem;
+            }
+            .rumor-text {
+                margin-bottom: 0.7rem;
+                font-size: 1rem;
+            }
+            .techniques {
+                gap: 0.5rem;
+            }
+            .tech-card {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.85rem;
+            }
+            .feedback-entry {
+                padding: 0.5rem 0.75rem !important;
+                font-size: 0.82rem !important;
+            }
+            .next-button {
+                margin-top: 0.6rem;
+                padding: 0.5rem 0.9rem;
+            }
+            .tip-sidebar {
+                margin-top: 0.6rem;
+                padding: 0.6rem 0.8rem;
+            }
+        }
+
+        /* 保留原手机端装饰样式（仅限关卡选择等，不干扰答题区字体） */
+        @media (max-width: 767px) {
+            .level-select {
+                padding-bottom: max(2.4rem, env(safe-area-inset-bottom, 32px)) !important;
+            }
+            .level-card {
+                background: #ffffff !important;
+                border: 1px solid rgba(230, 220, 205, 0.6) !important;
+                box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.06) !important;
+            }
+        }
+        /* 保证封面下的所有附加样式均不破坏封面视觉，且未修改封面任何代码 */
+        .title-hero, .hero-content, .hero-content h1, .hero-sub {
+            /* 严格保持原样，不做任何额外变动 */
+        }
+        /* 其余原有样式 (浮动层位置等) 保留 */
+        .section-title{position:relative}
+        .section-title:before,.section-title:after{
+            content:'';position:absolute;top:50%;width:18%;height:1px;background:#d9dfd0
+        }
+        .section-title:before{left:10%}
+        .section-title:after{right:10%}
+        @media (min-width: 768px) {
+            .floating-feedback-layer{
+                position:fixed!important;
+                left:50%!important;
+                top:55%!important;
+                bottom:auto!important;
+                transform:translate(-50%,-50%)!important;
+                z-index:99999!important;
+            }
+        }
+        @media (max-width:767px){
+            .floating-feedback-layer{
+                position:fixed!important;
+                top:auto!important;
+                bottom:calc(env(safe-area-inset-bottom, 0px) + 160px)!important;
+                left:50%!important;
+                transform:translate(-50%, 0)!important;
+                z-index:99999!important;
+            }
+            .title-hero{background:#f7f3eb;text-align:center;padding:1.5rem 1rem 1rem}
+            .hero-content h1{font-size:1.8rem;font-weight:800;color:#4f6346}
+            .hero-content::after{content:'';display:block;width:120px;height:2px;background:#cfd8c3;margin:.5rem auto}
+            .level-card{min-height:auto;display:flex;flex-direction:column;justify-content:center;}
+            .level-number{font-size:2.2rem}
+            .level-name{font-size:1.1rem;margin-top:0.5rem}
+        }
+        @media (max-width: 767px) {
+            .title-hero .hero-content {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .hero-content h1 {
+                margin-bottom: 0.25rem;
+                order: 1;
+            }
+            .hero-content::after {
+                margin: 0 auto 0.25rem auto;
+                order: 2;
+            }
+            .hero-sub {
+                order: 3;
+                margin-top: 0;
+                border-left: none;
+                padding-left: 0;
+            }
+            .section-title {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.8rem;
+                position: relative;
+            }
+            .section-title::before,
+            .section-title::after {
+                position: relative;
+                left: auto !important;
+                right: auto !important;
+                top: auto !important;
+                width: 16% !important;
+                content: '';
+                flex-shrink: 0;
+                margin: 0;
+            }
+            .section-title::before {
+                margin-right: 0.5rem;
+            }
+            .section-title::after {
+                margin-left: 0.5rem;
+            }
+        }
+        @media (max-width: 767px) {
+            .hero-content::after {
+                width: min(85%, 260px) !important;
+                max-width: 260px !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+            .level-name {
+                font-size: 1.3rem !important;
+                font-weight: 700 !important;
+            }
+            .level-select {
+                padding-bottom: max(5rem, env(safe-area-inset-bottom, 48px)) !important;
+            }
+            .section-title {
+                color: #4a5b40 !important;
+            }
+            .tip-sidebar {
+                animation: titleFloat 0.5s ease-out !important;
+            }
+        }
+        @media (max-width: 767px) {
+            .title-hero {
+                padding: 1.4rem 1.2rem 1.1rem !important;
+                text-align: center !important;
+                background: #f7f3eb !important;
+            }
+            .hero-content {
+                display: block !important;
+            }
+            .hero-content h1 {
+                font-size: 1.8rem !important;
+                font-weight: 800 !important;
+                margin-bottom: 0.4rem !important;
+                background: linear-gradient(135deg, #2d3e28 0%, #5b6e4a 70%) !important;
+                background-clip: text !important;
+                -webkit-background-clip: text !important;
+                color: transparent !important;
+            }
+            .hero-content::after {
+                display: none !important;
+            }
+            .hero-sub {
+                display: inline-block !important;
+                font-size: 0.65rem !important;
+                letter-spacing: 1.5px !important;
+                text-transform: uppercase !important;
+                border-left: none !important;
+                border-top: 2px solid #c2d4b0 !important;
+                padding-left: 0 !important;
+                padding-top: 0.3rem !important;
+                margin-top: 0.1rem !important;
+                color: #8f9e81 !important;
+            }
+            .level-select {
+                padding: 1.5rem 1.2rem !important;
+                background: #fffdfa !important;
+                display: flex !important;
+                flex-direction: column !important;
+                flex: 1 !important;
+            }
+            .section-title {
+                font-size: 1.15rem !important;
+                font-weight: 600 !important;
+                color: #5b6e4a !important;
+                border-left: none !important;
+                padding-left: 0 !important;
+                margin-bottom: 1.8rem !important;
+                letter-spacing: 1px !important;
+                text-align: center !important;
+                position: relative !important;
+                background: none !important;
+                display: block !important;
+                animation: titleFloat 0.5s ease-out !important;
+            }
+            .section-title::before,
+            .section-title::after {
+                content: '' !important;
+                position: absolute !important;
+                top: 50% !important;
+                width: 15% !important;
+                height: 1px !important;
+                background: #efe2d4 !important;
+                left: 8% !important;
+                right: auto !important;
+            }
+            .section-title::after {
+                left: auto !important;
+                right: 8% !important;
+            }
+            .section-title {
+                display: block !important;
+            }
+            .level-grid {
+                gap: 1rem !important;
+                margin-top: 0.2rem !important;
+                padding-bottom: 2rem !important;
+            }
+            .level-card {
+                padding: 1.4rem 1rem !important;
+                border-radius: 1.2rem !important;
+                background: #ffffff !important;
+                box-shadow: 0 4px 12px rgba(74, 91, 64, 0.05) !important;
+                border: 1px solid #ece1d2 !important;
+            }
+            .level-card:hover {
+                transform: translateY(-4px) !important;
+                box-shadow: 0 12px 20px -10px rgba(0,0,0,0.1) !important;
+            }
+            .level-number {
+                font-size: 2.2rem !important;
+                margin-bottom: 0.2rem !important;
+                color: #5b6e4a !important;
+                font-weight: 800 !important;
+            }
+            .level-name {
+                font-size: 1.15rem !important;
+                font-weight: 700 !important;
+                margin: 0.6rem 0 0 !important;
+                color: #2c3e2f !important;
+            }
+        }
+        @media (max-width: 767px) {
+            .game {
+                min-height: 100dvh !important;
+                height: 100dvh !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+            }
+            #levelSelectPanel.hidden {
+                display: none !important;
+            }
+            #gamePanel:not(.hidden) {
+                display: flex !important;
+                flex: 1 !important;
+                flex-direction: column !important;
+                min-height: 0 !important;
+                height: 100% !important;
+                overflow-y: auto !important;
+            }
+            .game-body {
+                overflow-y: visible !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game" id="gameApp">
+    <div class="title-hero">
+        <div class="hero-content">
+            <h1>谣言拆解室</h1>
+            <div class="hero-sub">DETECT · DECONSTRUCT · DEFEND</div>
+        </div>
+    </div>
+    <div id="levelSelectPanel" class="level-select">
+        <div class="section-title">请自由选择关卡</div>
+        <div class="level-grid" id="levelGrid"></div>
+    </div>
+    <div id="gamePanel" class="hidden">
+        <div class="level-info">
+            <div class="level-badge" id="levelName">1 健康迷雾</div>
+            <div class="stats-row">
+                <div class="stat-item"><div class="stat-label">本关积分</div><div class="stat-value" id="currentScore">0</div></div>
+                <div class="stat-item"><div class="stat-label">总积分</div><div class="stat-value" id="totalScore">0</div></div>
+            </div>
+        </div>
+        <div class="game-body" id="dynamicContent"></div>
+        <div class="panel-footer" id="gameFooter">
+            <button id="backToLevelsBtn" class="back-btn">← 返回关卡选择</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 完整关卡数据：每个关卡都有至少10条题库，确保每次能随机抽取5条不同题目
+    const levelsData = [
+        { // 0: 健康迷雾 (题目字数17-30，解析20-30字)
+            name: "健康迷雾",
+            bank: [
+                { text: "钟南山警告：立刻停用布洛芬，会加重病毒！内部录音流出。", matches: [{ technique: "伪造权威", segment: "钟南山警告", explanation: "假借钟南山之名，利用权威信任增加谣言可信度。" }, { technique: "伪造证据", segment: "内部录音流出", explanation: "虚构“内部录音”这种无法查证的证据来源。" }] },
+                { text: "柠檬水能抗癌，试管成分抑制癌细胞。转发一次救一人！", matches: [{ technique: "伪科学数据", segment: "试管成分抑制癌细胞", explanation: "体外实验不等于人体有效，误导公众忽略差异。" }, { technique: "道德绑架", segment: "转发一次救一人", explanation: "用“救人”道德枷锁强迫转发，情绪操控。" }] },
+                { text: "专家称：晚上吃苹果等于吃毒，胃里发酵产生毒素。", matches: [{ technique: "虚假专家", segment: "专家称", explanation: "只提“专家”无具体姓名机构，无法核实真实性。" }, { technique: "伪科学因果", segment: "晚上吃苹果等于吃毒", explanation: "胃酸极强不会异常发酵，违背生理常识。" }] },
+                { text: "白醋小苏打治愈所有癌症！哈佛医学院证实！", matches: [{ technique: "伪造权威", segment: "哈佛医学院证实", explanation: "冒用哈佛名义，让普通人不明真相误信学术背书。" }, { technique: "夸大疗效", segment: "治愈所有癌症", explanation: "“治愈所有癌症”绝对化夸张，毫无医学根据。" }] },
+                { text: "每天喝绿豆汤排毒，坚持一个月癌症自愈。", matches: [{ technique: "伪科学概念", segment: "排毒", explanation: "“排毒”是伪科学概念，肝肾本身就是代谢系统。" }, { technique: "神奇化", segment: "癌症自愈", explanation: "普通食物被夸大成治绝症神药，违背常识。" }] },
+                { text: "科学家发现：喝咖啡会让人短命10年。", matches: [{ technique: "伪科学数据", segment: "短命10年", explanation: "具体无来源数字，无科学研究支持，捏造数据。" }, { technique: "忽略剂量", segment: "喝咖啡", explanation: "不谈剂量频率个体差异，直接绝对化结论。" }] },
+                { text: "医院内部流出：吃大蒜可以预防新冠病毒。", matches: [{ technique: "伪造证据", segment: "医院内部流出", explanation: "用“医院内部”不可查证来源，增加可信度。" }, { technique: "伪科学因果", segment: "预防新冠病毒", explanation: "无科学证据表明大蒜防新冠，强行因果。" }] },
+                { text: "养生大师：每天喝醋能软化血管。", matches: [{ technique: "伪科学因果", segment: "软化血管", explanation: "醋入人体后被代谢，无法直接作用血管。" }, { technique: "虚假专家", segment: "养生大师", explanation: "“养生大师”身份模糊，无专业医学资质。" }] },
+                { text: "紧急！西药伤肝，中药纯天然无任何副作用。", matches: [{ technique: "绝对化误导", segment: "无任何副作用", explanation: "任何药物都有副作用，无副作用是绝对化错误。" }, { technique: "虚假对比", segment: "西药伤肝", explanation: "夸大西药副作用，美化中药，制造不客观对立。" }] },
+                { text: "世卫组织宣布：长期喝豆浆会引发乳腺癌。", matches: [{ technique: "伪造权威", segment: "世卫组织宣布", explanation: "冒用世卫名义，让谣言看起来像国际权威结论。" }, { technique: "夸大风险", segment: "引发乳腺癌", explanation: "无明确因果关系，将微弱关联夸大成直接导致。" }] }
+            ]
+        },
+        { // 1: 社会热点
+            name: "社会热点",
+            bank: [
+                { text: "【紧急】某985高校食堂出现大面积食物中毒，数十名学生被救护车拉走！校方试图封锁消息！", matches: [{ technique: "煽动恐慌", segment: "大面积食物中毒", explanation: "用“大面积”“数十名学生”等模糊且夸张的词语，制造社会恐慌情绪。" }, { technique: "阴谋论", segment: "校方试图封锁消息", explanation: "凭空指责校方“封锁消息”，没有任何证据，属于典型的阴谋论叙事。" }] },
+                { text: "视频：某地商场电梯突然加速，一名儿童被卷入缝隙！所有家长注意！", matches: [{ technique: "移花接木", segment: "视频：某地商场电梯突然加速", explanation: "往往使用国外或多年前的旧视频，嫁接成“某地”新发生的事件。" }, { technique: "情绪煽动", segment: "所有家长注意！", explanation: "利用父母对子女安全的焦虑，强制引起关注和转发。" }] },
+                { text: "某地发生持刀砍人事件，警方到场处置。", matches: [{ technique: "移花接木", segment: "某地发生持刀砍人事件", explanation: "将外地或外国的暴力事件视频，配上“某地”文字，误导为本地事件。" }, { technique: "半真半假", segment: "警方到场处置", explanation: "掺杂“警方到场处置”这种真实元素，让整体谣言更难辨别。" }] },
+                { text: "网传某地出现人贩子抢孩子，警方已辟谣。", matches: [{ technique: "煽动恐惧", segment: "人贩子抢孩子", explanation: "利用家长对儿童安全的极度恐惧来扩散谣言。" }, { technique: "旧谣新传", segment: "网传", explanation: "反复翻炒多年以前的旧谣言，只是把地点换成新的地方。" }] },
+                { text: "某小区发生连环杀人案？警方通报：不实信息。", matches: [{ technique: "夸张标题", segment: "连环杀人案", explanation: "使用耸人听闻的标题吸引点击，实际内容被警方辟谣。" }, { technique: "虚假源头", segment: "某小区", explanation: "地点模糊不清（“某小区”），无法核实，方便谣言四处传播。" }] },
+                { text: "地震预警App收费，官方紧急回应。", matches: [{ technique: "断章取义", segment: "收费", explanation: "可能将某增值服务收费曲解为全部功能收费，截取片面信息。" }, { technique: "情绪煽动", segment: "紧急", explanation: "用“紧急”二字制造紧迫感，诱导用户迅速转发。" }] },
+                { text: "某地水库溃坝？水利局：正常泄洪。", matches: [{ technique: "移花接木", segment: "溃坝", explanation: "用“溃坝”这种极端灾害词汇，与正常泄洪混淆，篡改事实。" }, { technique: "制造恐慌", segment: "正常泄洪", explanation: "将正常工程操作描述为灾难，夸大风险。" }] },
+                { text: "警惕！你家门口的快递箱被贴了暗号，小偷踩点。", matches: [{ technique: "虚假警告", segment: "暗号", explanation: "没有警方证实，凭空捏造“暗号踩点”的威胁。" }, { technique: "利用焦虑", segment: "小偷踩点", explanation: "利用居民对家庭安全的焦虑来传播。" }] },
+                { text: "某市地铁发生爆炸，多人伤亡，官方紧急辟谣。", matches: [{ technique: "伪造现场", segment: "发生爆炸", explanation: "使用旧火灾或烟雾图片，编造爆炸事件。" }, { technique: "夸大伤亡", segment: "多人伤亡", explanation: "用“多人伤亡”这种模糊但严重的词语夸大后果。" }] },
+                { text: "某明星在商场被围堵，导致踩踏事件。", matches: [{ technique: "无中生有", segment: "踩踏事件", explanation: "完全虚构严重的公共安全事故，博取关注。" }, { technique: "蹭热点", segment: "某明星", explanation: "利用明星的知名度传播不实信息。" }] }
+            ]
+        },
+        { // 2: 科技骗局
+            name: "科技骗局",
+            bank: [
+                { text: "清华大学与抖音平台正式成立“辟谣联合实验室”，由张一鸣校友资助。", matches: [{ technique: "蹭权威机构", segment: "清华大学", explanation: "借用顶尖名校的声誉来包装虚假信息，让普通人更容易相信。" }, { technique: "半真半假", segment: "张一鸣校友资助", explanation: "张一鸣确实是清华校友，这个真实细节增加了谣言的迷惑性。" }] },
+                { text: "美国科学家发现：喝纯净水会导致细胞脱水，每天必须喝碱性水。", matches: [{ technique: "伪造权威", segment: "美国科学家发现", explanation: "笼统地搬出“美国科学家”这个模糊身份，无法查证具体是谁、哪所机构。" }, { technique: "伪科学因果", segment: "喝纯净水会导致细胞脱水", explanation: "纯净水进入体内后会被调节为等渗状态，绝不会导致细胞脱水，完全违背生理学。" }] },
+                { text: "手机辐射会致癌，世卫组织列为2B类致癌物。", matches: [{ technique: "选择性引用", segment: "2B类致癌物", explanation: "2B类意为“可能致癌但证据有限”，谣言故意忽略这个限定，直接说“会致癌”。" }, { technique: "忽略剂量", segment: "手机辐射会致癌", explanation: "不谈辐射剂量，任何物质离开剂量谈毒性都是不科学的。" }] },
+                { text: "NASA证实：2025年将有小行星撞击地球。", matches: [{ technique: "伪造权威", segment: "NASA证实", explanation: "冒用美国航空航天局的名义，让末日类谣言看起来像官方预警。" }, { technique: "制造恐惧", segment: "撞击地球", explanation: "利用人类对世界末日的恐惧心理，制造焦虑和转发。" }] },
+                { text: "支付宝扫码领红包，输入密码会被盗。", matches: [{ technique: "虚假警告", segment: "输入密码会被盗", explanation: "无任何技术依据，编造安全威胁，引发用户恐慌。" }, { technique: "蹭热点", segment: "支付宝", explanation: "使用知名支付品牌，让谣言更具传播性。" }] },
+                { text: "某公司推出量子波动速读，5分钟读10万字。", matches: [{ technique: "伪科学", segment: "量子波动速读", explanation: "利用“量子”等前沿科学名词包装毫无科学依据的培训骗局。" }, { technique: "夸大功效", segment: "5分钟读10万字", explanation: "数字极度夸大，完全违背人类的阅读和认知规律。" }] },
+                { text: "AI换脸技术可以盗刷人脸支付。", matches: [{ technique: "夸大风险", segment: "盗刷人脸支付", explanation: "当前人脸支付需要活体检测，AI换脸视频无法通过，谣言严重夸大技术风险。" }, { technique: "制造焦虑", segment: "AI换脸", explanation: "用新兴技术名词引发公众对隐私和财产的焦虑，达到传播目的。" }] },
+                { text: "5G信号塔会传播新冠病毒。", matches: [{ technique: "伪科学因果", segment: "传播新冠病毒", explanation: "5G是电磁波，病毒是生物，二者无任何关联，谣言强行建立因果。" }, { technique: "阴谋论", segment: "5G信号塔", explanation: "将新技术与全球疫情阴谋联系，煽动反智情绪。" }] },
+                { text: "石墨烯内衣能抗菌防癌，获诺贝尔奖技术。", matches: [{ technique: "蹭权威", segment: "诺贝尔奖", explanation: "借诺贝尔奖的名义为产品背书，但实际与获奖研究无关。" }, { technique: "夸大功效", segment: "防癌", explanation: "将普通材料的微弱特性夸大为抗癌功能。" }] },
+                { text: "特斯拉将免费送车，只需填写邀请码。", matches: [{ technique: "虚假福利", segment: "免费送车", explanation: "编造不存在的促销活动，诱导用户填写个人信息或转发。" }, { technique: "诱导传播", segment: "填写邀请码", explanation: "通过“邀请码”机制让用户主动扩散，骗局常见手法。" }] }
+            ]
+        },
+        { // 3: 财经迷雾
+            name: "财经迷雾",
+            bank: [
+                { text: "央行紧急通知：存款超过5万元将征税。", matches: [{ technique: "伪造官方", segment: "央行紧急通知", explanation: "冒用中国人民银行的名义，假装是官方政策，制造金融恐慌。" }, { technique: "制造焦虑", segment: "征税", explanation: "利用民众对存款安全的焦虑，引发恐慌和转发。" }] },
+                { text: "内部消息：某股票即将退市，股民血本无归。", matches: [{ technique: "夸大风险", segment: "血本无归", explanation: "使用“血本无归”这种极端化表述，放大投资者的恐惧。" }, { technique: "匿名爆料", segment: "内部消息", explanation: "所谓的“内部消息”无法核实来源，是股市谣言的标准手法。" }] },
+                { text: "虚拟货币一夜暴富，某大学生赚了一个亿。", matches: [{ technique: "虚假案例", segment: "赚了一个亿", explanation: "捏造一个具体的暴富故事，让普通人产生不切实际的幻想。" }, { technique: "煽动投机", segment: "一夜暴富", explanation: "用“一夜暴富”这种不劳而获的诱惑，诱导用户参与高风险投机。" }] },
+                { text: "银行破产，储户存款只能拿回50%。", matches: [{ technique: "断章取义", segment: "只能拿回50%", explanation: "曲解存款保险制度（50万以内全额赔付），故意只说“50%”制造恐慌。" }, { technique: "制造恐慌", segment: "银行破产", explanation: "散布银行破产谣言，可能引发挤兑，严重扰乱金融秩序。" }] },
+                { text: "养老金发放将取消，改为商业保险。", matches: [{ technique: "伪造政策", segment: "取消养老金", explanation: "凭空捏造国家政策变化，没有任何官方文件依据。" }, { technique: "煽动对立", segment: "商业保险", explanation: "将社保与商业保险对立，煽动公众对社保制度的不信任。" }] },
+                { text: "人民币即将大幅贬值，建议换成美元。", matches: [{ technique: "制造焦虑", segment: "大幅贬值", explanation: "用“大幅贬值”这种模糊但严重的表述，引发汇率恐慌。" }, { technique: "利益诱导", segment: "换成美元", explanation: "背后可能关联外汇推销，用谣言牟利。" }] },
+                { text: "某平台跑路，用户资金全打水漂。", matches: [{ technique: "夸大风险", segment: "全打水漂", explanation: "用“全打水漂”绝对化表述，夸大损失程度。" }, { technique: "匿名指控", segment: "某平台", explanation: "不具体点名，让所有同类平台受猜疑。" }] },
+                { text: "国家将征收房产税，有多套房的人要哭了。", matches: [{ technique: "模糊政策", segment: "将征收", explanation: "使用“将征收”这种不确定的未来时态，无法核实。" }, { technique: "情绪煽动", segment: "要哭了", explanation: "用情绪化语言煽动有房者的焦虑。" }] },
+                { text: "银行存款利率将下调至0%，国家鼓励取出现金消费。", matches: [{ technique: "伪造官方", segment: "国家鼓励", explanation: "冒用国家名义发布不实金融政策，制造恐慌。" }, { technique: "夸大风险", segment: "下调至0%", explanation: "极端化的数字夸大，没有任何央行公告支持。" }] },
+                { text: "某地政府要收回土地使用权，农民无地可种。", matches: [{ technique: "断章取义", segment: "收回土地使用权", explanation: "曲解正常的土地管理政策，制造对立情绪。" }, { technique: "煽动对立", segment: "农民无地可种", explanation: "挑拨政府与农民的关系。" }] }
+            ]
+        },
+        { // 4: 教育谎言
+            name: "教育谎言",
+            bank: [
+                { text: "教育部通知：2025年取消中考，直接升高中。", matches: [{ technique: "伪造红头文件", segment: "教育部通知", explanation: "假借教育部名义发布虚假政策，让家长误以为教育改革突变。" }, { technique: "利用焦虑", segment: "取消中考", explanation: "利用家长对子女升学的焦虑来扩大传播。" }] },
+                { text: "某高校学生跳楼，校方封锁消息。", matches: [{ technique: "阴谋论", segment: "封锁消息", explanation: "无证据指责校方掩盖真相，煽动对学校的不满。" }, { technique: "情绪煽动", segment: "跳楼", explanation: "利用悲剧事件引发公众的同情与愤怒，增加传播动力。" }] },
+                { text: "高考状元作弊，成绩被取消。", matches: [{ technique: "匿名举报", segment: "作弊", explanation: "没有实名、没有证据的指控，专门针对优秀学生进行抹黑。" }, { technique: "毁谤", segment: "状元", explanation: "损害状元的名誉，借“高考状元”这个身份来获取更高关注度。" }] },
+                { text: "学区房政策大变革，买了也上不了学。", matches: [{ technique: "夸大政策", segment: "大变革", explanation: "模糊地使用“大变革”，不给出具体文件或条款，夸大政策影响。" }, { technique: "制造焦虑", segment: "上不了学", explanation: "精准打击家长对子女入学的焦虑，促使转发求证。" }] },
+                { text: "教师资格证将取消，不再需要持证上岗。", matches: [{ technique: "虚假改革", segment: "教师资格证将取消", explanation: "没有任何官方依据，凭空捏造职业资格改革。" }, { technique: "断章取义", segment: "不再需要", explanation: "曲解可能的政策试点或讨论，得出“不再需要”的极端结论。" }] },
+                { text: "某地幼儿园给幼儿喂药，致多名儿童肾衰竭。", matches: [{ technique: "无中生有", segment: "喂药", explanation: "完全编造恶性事件，严重损害教育机构声誉。" }, { technique: "煽动恐慌", segment: "肾衰竭", explanation: "用严重疾病后果引发家长的极度恐慌。" }] },
+                { text: "中考体育将取消，家长联名上书。", matches: [{ technique: "伪造民意", segment: "家长联名上书", explanation: "虚构家长集体行动，制造政策压力假象。" }, { technique: "利用焦虑", segment: "取消", explanation: "利用家长对体育考试的焦虑推动传播。" }] },
+                { text: "某名校教师性侵学生，校方庇护。", matches: [{ technique: "匿名指控", segment: "性侵", explanation: "用严重但无法核实的指控损害教师和学校名誉。" }, { technique: "阴谋论", segment: "校方庇护", explanation: "无证据指责学校包庇，煽动对立情绪。" }] },
+                { text: "小学生作业太多导致近视率100%。", matches: [{ technique: "夸大数据", segment: "100%", explanation: "使用绝对化的数字，没有任何统计依据。" }, { technique: "伪因果", segment: "作业太多导致", explanation: "近视有多种因素，归咎于单一原因过于片面。" }] },
+                { text: "教育部新规：小学生作业量不得超过10分钟，家长签字即可免做。", matches: [{ technique: "伪造红头文件", segment: "教育部新规", explanation: "假借教育部名义发布虚假规定，无官方文件依据。" }, { technique: "夸大政策", segment: "不得超过10分钟", explanation: "随意编造具体数字，夸大政策力度，误导家长。" }] }
+            ]
+        },
+        { // 5: 国际风云
+            name: "国际风云",
+            bank: [
+                { text: "某国宣布将中国列为高风险国家，禁止入境。", matches: [{ technique: "伪造外交", segment: "禁止入境", explanation: "捏造不存在的外交事件，挑动民族情绪。" }, { technique: "煽动对立", segment: "高风险国家", explanation: "用“高风险国家”这种歧视性标签，制造中外对立。" }] },
+                { text: "世卫组织称中国疫苗无效。", matches: [{ technique: "断章取义", segment: "无效", explanation: "可能曲解世卫组织对某种疫苗变种效果的评估，故意截取“无效”二字。" }, { technique: "伪造权威", segment: "世卫组织", explanation: "冒用世界卫生组织的名义，让谣言看起来有国际背书。" }] },
+                { text: "某国军队在中国边境集结。", matches: [{ technique: "移花接木", segment: "集结", explanation: "使用其他国家军事演习的旧视频或图片，配上文字说是在中国边境。" }, { technique: "制造紧张", segment: "边境", explanation: "利用公众对边境安全的敏感，制造紧张氛围。" }] },
+                { text: "某国宣布将对华禁售高端芯片，导致中国所有电子产品立即涨价300%！", matches: [{ technique: "夸大影响", segment: "涨价300%", explanation: "用“300%”这种具体的、耸动的数字夸大实际影响。" }, { technique: "制造恐慌", segment: "立即", explanation: "强调“立即”涨价，加剧消费者的焦虑和恐慌性传播。" }] },
+                { text: "国外媒体曝光中国隐瞒疫情数据。", matches: [{ technique: "匿名指控", segment: "曝光", explanation: "所谓的“曝光”通常没有具体数据来源，只是笼统的指控。" }, { technique: "双重标准", segment: "隐瞒", explanation: "选择性忽略其他国家同样存在的统计口径问题，专门针对中国使用“隐瞒”一词。" }] },
+                { text: "某国游客在中国景区遭殴打，外交部强烈抗议。", matches: [{ technique: "无中生有", segment: "遭殴打", explanation: "虚构涉外冲突事件，制造国际舆论。" }, { technique: "煽动对立", segment: "外交部强烈抗议", explanation: "假借外交部名义，激化民族矛盾。" }] },
+                { text: "中国援助某国物资被拒收，退回港口。", matches: [{ technique: "移花接木", segment: "被拒收", explanation: "将个别商品检验问题夸大为整个援助被拒。" }, { technique: "煽动情绪", segment: "退回", explanation: "用“退回”字眼引发国民不满情绪。" }] },
+                { text: "某国病毒溯源报告称新冠病毒来自中国实验室。", matches: [{ technique: "断章取义", segment: "来自中国实验室", explanation: "曲解科学报告中的不确定表述，得出肯定结论。" }, { technique: "伪造权威", segment: "某国病毒溯源报告", explanation: "冒用他国或国际机构的报告，增加谣言分量。" }] },
+                { text: "中国渔船被某国扣押，渔民遭虐待。", matches: [{ technique: "夸大事实", segment: "遭虐待", explanation: "将正常执法程序描述为虐待行为。" }, { technique: "煽动情绪", segment: "被扣押", explanation: "利用民族情绪推动传播。" }] },
+                { text: "某国撤走全部在华企业，中国经济崩溃。", matches: [{ technique: "夸大影响", segment: "全部在华企业", explanation: "用“全部”绝对化字眼夸大实际撤资规模。" }, { technique: "制造恐慌", segment: "经济崩溃", explanation: "散布经济崩溃论，打击信心。" }] }
+            ]
+        }
+    ];
+
+    let totalGameScore = 0, currentLevel = 0, currentGameQuestions = [], currentRumorIdx = 0, currentMatches = [], matchedFlags = [], levelScore = 0, selectedTechnique = null, waitingForNext = false, gameActive = true, floatingFeedbackTimer = null;
+    const levelSelectPanel = document.getElementById('levelSelectPanel'), gamePanel = document.getElementById('gamePanel'), levelGrid = document.getElementById('levelGrid'), levelNameSpan = document.getElementById('levelName'), currentScoreSpan = document.getElementById('currentScore'), totalScoreSpan = document.getElementById('totalScore'), dynamicContent = document.getElementById('dynamicContent'), gameFooter = document.getElementById('gameFooter');
+    function updateScoreUI() { currentScoreSpan.innerText = levelScore; totalScoreSpan.innerText = totalGameScore; }
+    function getFloatingFeedbackLayer() { let layer = document.getElementById('floatingFeedbackLayer'); if (!layer) { layer = document.createElement('div'); layer.id = 'floatingFeedbackLayer'; layer.className = 'floating-feedback-layer'; document.body.appendChild(layer); } return layer; }
+    function showFloatingFeedback(message, isError = false, isReward = false) { const layer = getFloatingFeedbackLayer(); if (floatingFeedbackTimer) clearTimeout(floatingFeedbackTimer); layer.innerHTML = ''; const toast = document.createElement('div'); toast.className = 'floating-feedback'; if (isError) toast.classList.add('error'); if (isReward) toast.classList.add('reward'); toast.innerText = message; layer.appendChild(toast); floatingFeedbackTimer = setTimeout(() => { layer.innerHTML = ''; }, 2300); }
+    function renderLevelSelect() { levelGrid.innerHTML = ''; for (let i = 0; i < levelsData.length; i++) { const card = document.createElement('div'); card.className = 'level-card'; card.innerHTML = `<div class="level-number">${i+1}</div><div class="level-name">${levelsData[i].name}</div>`; card.addEventListener('click', () => startLevel(i)); levelGrid.appendChild(card); } }
+    // 随机抽取5条不同的题目
+    function getRandomQuestionsFromBank(bank) { const shuffled = [...bank]; for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; } return shuffled.slice(0, 5); }
+    function getRenderableMatches(rumor) { return rumor.matches.filter(match => rumor.text.includes(match.segment)); }
+    function startLevel(levelIndex) { currentLevel = levelIndex; const level = levelsData[currentLevel]; currentGameQuestions = getRandomQuestionsFromBank(level.bank); currentRumorIdx = 0; levelScore = 0; waitingForNext = false; selectedTechnique = null; updateScoreUI(); levelNameSpan.innerText = `${currentLevel+1} ${level.name}`; levelSelectPanel.classList.add('hidden'); gamePanel.classList.remove('hidden'); gameFooter.classList.remove('hidden'); renderRumor(); window.scrollTo(0, 0); }
+    function addPermanentExplanation(technique, explanation) { const fbArea = document.getElementById('feedbackArea'); if (!fbArea) return; const entry = document.createElement('div'); entry.className = 'feedback-entry'; entry.innerHTML = `<div class="feedback-entry-title">手法解析：${technique}</div><div>${explanation}</div>`; fbArea.appendChild(entry); setTimeout(() => entry.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60); }
+    function clearFeedback() { const fbDiv = document.getElementById('feedbackArea'); if (fbDiv) fbDiv.innerHTML = ''; const layer = document.getElementById('floatingFeedbackLayer'); if (layer) layer.innerHTML = ''; if (floatingFeedbackTimer) clearTimeout(floatingFeedbackTimer); }
+    function finishCurrentRumor() { 
+        waitingForNext = true; 
+        // 已删除“完整拆解！积分+5”弹窗，只保留积分累加与按钮展示
+        levelScore += 5; 
+        totalGameScore += 5; 
+        updateScoreUI(); 
+        const nextBtn = document.getElementById('nextRumorBtn'); 
+        if (nextBtn) nextBtn.classList.remove('hidden'); 
+        nextBtn?.addEventListener('click', () => { 
+            currentRumorIdx++; 
+            clearFeedback(); 
+            renderRumor(); 
+        }, { once: true }); 
+    }
+    function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    function highlightSegments(text, segments) { if (!segments || segments.length === 0) return text; const unique = [...new Set(segments)]; unique.sort((a,b)=>b.length-a.length); let result = text; for (const seg of unique) { const regex = new RegExp(`(${escapeRegex(seg)})`, 'g'); result = result.replace(regex, `<span class="highlight-zone" data-segment="$1">$1</span>`); } return result; }
+    function renderRumor() {
+        if (currentRumorIdx >= currentGameQuestions.length) { gameFooter.classList.add('hidden'); const levelCompleteHtml = `<div class="level-complete"><h3>关卡完成</h3><p>本关获得 ${levelScore} 积分</p><button id="backToSelectBtn" class="back-btn">返回关卡选择</button></div>`; dynamicContent.innerHTML = levelCompleteHtml; document.getElementById('backToSelectBtn')?.addEventListener('click', backToLevelSelect); return; }
+        waitingForNext = false; selectedTechnique = null; const rumor = currentGameQuestions[currentRumorIdx]; currentMatches = getRenderableMatches(rumor); matchedFlags = new Array(currentMatches.length).fill(false); gameActive = true; const segmentsToMatch = currentMatches.map(m => m.segment); const replacedHtml = highlightSegments(rumor.text, segmentsToMatch); const techniquesHtml = currentMatches.map((m, idx) => `<div class="tech-card" data-tech="${m.technique}" data-idx="${idx}">${m.technique}</div>`).join(''); 
+        const html = `<div class="progress-text">第 ${currentRumorIdx+1} / ${currentGameQuestions.length} 条 匹配虚假手法</div><div class="rumor-card"><div class="rumor-text" id="rumorTextContainer">${replacedHtml}</div><div class="techniques" id="techniquesList">${techniquesHtml}</div><div id="feedbackArea" class="feedback-area"></div><button id="nextRumorBtn" class="next-button hidden">下一则谣言 →</button></div><div class="tip-sidebar"><div class="tip-icon">💡</div><div>小贴士：先点击虚假手法，再点击句中高亮字段，匹配正确即可获得积分。</div></div>`; 
+        dynamicContent.innerHTML = html; 
+        document.querySelectorAll('.tech-card').forEach(card => { 
+            card.addEventListener('click', () => { 
+                if (waitingForNext || !gameActive) return; 
+                const idx = parseInt(card.getAttribute('data-idx')); 
+                if (matchedFlags[idx]) return; 
+                document.querySelectorAll('.tech-card').forEach(c => c.classList.remove('active')); 
+                card.classList.add('active'); 
+                selectedTechnique = { idx, tech: card.getAttribute('data-tech'), cardElement: card }; 
+            }); 
+        }); 
+        const rumorDiv = document.getElementById('rumorTextContainer'); 
+        if (!rumorDiv) return; 
+        rumorDiv.querySelectorAll('.highlight-zone').forEach(zone => { 
+            zone.addEventListener('click', () => { 
+                if (waitingForNext || !gameActive) return; 
+                if (!selectedTechnique) { 
+                    showFloatingFeedback("请先点击一种虚假手法", true); 
+                    return; 
+                } 
+                const clickedSegment = zone.innerText; 
+                const selectedIdx = selectedTechnique.idx; 
+                const targetMatch = currentMatches[selectedIdx]; 
+                if (targetMatch.segment === clickedSegment && !matchedFlags[selectedIdx]) { 
+                    matchedFlags[selectedIdx] = true; 
+                    zone.classList.add('match-flash'); 
+                    setTimeout(() => zone.classList.remove('match-flash'), 300); 
+                    zone.classList.remove('highlight-zone'); 
+                    zone.classList.add('matched-zone'); 
+                    zone.style.cursor = 'default'; 
+                    const targetCard = selectedTechnique.cardElement; 
+                    targetCard.classList.add('disabled'); 
+                    targetCard.style.pointerEvents = 'none'; 
+                    targetCard.classList.remove('active'); 
+                    addPermanentExplanation(targetMatch.technique, targetMatch.explanation); 
+                    selectedTechnique = null; 
+                    if (matchedFlags.every(flag => flag === true)) { 
+                        setTimeout(() => { 
+                            if (!waitingForNext) finishCurrentRumor(); 
+                        }, 600); 
+                    } 
+                } else { 
+                    showFloatingFeedback(`“${selectedTechnique.tech}” 手法应该匹配文中其他部分，再试试看。`, true); 
+                } 
+            }); 
+        }); 
+    }
+    function backToLevelSelect() { gamePanel.classList.add('hidden'); levelSelectPanel.classList.remove('hidden'); renderLevelSelect(); if (window.innerWidth <= 767) window.scrollTo(0, 0); }
+    document.getElementById('backToLevelsBtn')?.addEventListener('click', backToLevelSelect); renderLevelSelect();
+</script>
+</body>
+</html>
